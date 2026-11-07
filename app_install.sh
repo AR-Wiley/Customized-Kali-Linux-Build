@@ -2,12 +2,6 @@
 
 set -euo pipefail
 
-if [[ $EUID -ne 0 ]]; then
-        echo "This script must be run as root" >&2
-        exit 1
-fi
-
-
 dir="/var/log/install_log"
 file="/var/log/install_log/install"
 timestamp=$(date +"%Y-%m-%d")
@@ -15,6 +9,14 @@ timestamp=$(date +"%Y-%m-%d")
 apt="apt-get"
 fierce="fierce"
 updates=("apt-get update -y" "apt-get upgrade -y" "apt-get dist-upgrade -y" "apt-get clean" "apt-get autoremove -y")
+
+function validate_root() {
+
+        if [[ $EUID -ne 0 ]]; then
+                echo "This script must run as root" >&2
+                exit 1
+        fi
+}
 
 function validate_log_path {
 
@@ -75,7 +77,7 @@ function install_fierce {
 
 }
 
-
+validate_root
 validate_log_path
 validate_log_file
 verify_apt
