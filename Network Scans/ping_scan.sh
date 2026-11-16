@@ -2,43 +2,49 @@
 
 set -euo pipefail
 
-if [[ $EUID -ne 0 ]]; then
-        echo "This script must be run as root" >&2
+function validate_root() {
+
+    if [[ $EUID -ne 0 ]]; then
+        echo "This script must run as root" >&2
         exit 1
-fi
-
-dir="/var/log/Scans"
-timestamp=$(date +"%Y-%m-%d")
-
-subdomain="192.168.1.0"
-sub_mask=24
+    fi
+    
+}
 
 function validate_path {
 
-        if [ ! -d "$dir" ]; then
-                echo "Creating directory: $dir"
-                mkdir -v "$dir"
-        fi
+    local dir="$1"
+
+    if [ ! -d "$dir" ]; then
+        echo "Creating directory: $dir"
+        mkdir -v "$dir"
+    fi
+
 }
 
 function validate_network {
 
-        if ! curl -s --max-time 2 https://google.com >/dev/null 2>&1; then
-                echo "Cannot establish network connection"
-                exit 1
-        fi
+    if ! curl -s --max-time 2 https://google.com >/dev/null 2>&1; then
+        echo "Cannot establish network connection"
+        exit 1
+    fi
 
 }
 
-function ping_scan {
+function main() {
 
-        local subnet=$1
-        local mask=$2
+    subdomain="192.168.1.0"
+    sub_mask=24
+    timestamp=$(date +"%Y-%m-%d")
+    dir="/home/Scans"
+    
+    validate_path "$dir"
+    validate_network
 
-        nmap -sP "${subdomain}/${sub_mask}" -oX "${dir}/${timestamp}_scanr.xml"
+    nmap -sP "${subdomain}/${sub_mask}" -oX "${dir}/${timestamp}_scanr.xml"
 
 }
 
-validate_path
-validate_network
-ping_scan "$subdomain" "$sub_mask"
+
+main "$@"
+
