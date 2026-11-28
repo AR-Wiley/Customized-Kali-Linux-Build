@@ -21,8 +21,7 @@ def check_root():
     if os.getuid() != 0:
         print("This script must be run as root", file=sys.stderr)
         sys.exit(1)
-
-                
+         
 def rootLogDirValidation(path):   
     if not os.path.exists(path):
         print("Log path does not exist")
@@ -68,10 +67,16 @@ def runUpdates(lst):
                 f.write(f"{timestamp} - Failed: {i}\n")
             print(f"Failed: {i}")
 
-def installNmap():
+def main():
+    check_root()
+    rootLogDirValidation(rootLogDir)
+    subLogDirValidation(subLogDirPath)
+    validateLogFile(file_paths)
+    runUpdates(updates)
+    
     install_nmap = ["apt", "install", "-y", "nmap"]
     if shutil.which("nmap") is not None:
-            print("Nmap is already installed.")
+        print("Nmap is already installed.")
     try:
         subprocess.run(install_nmap, check=True)
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -84,10 +89,5 @@ def installNmap():
             f.write(f"{timestamp} - Failed: apt install -y nmap\n")
         print(f"Failed: Nmap installation")
 
-
-check_root()
-rootLogDirValidation(rootLogDir)
-subLogDirValidation(subLogDirPath)
-validateLogFile(file_paths)
-runUpdates(updates)
-installNmap()
+if __name__ == "__main__":
+    main()
